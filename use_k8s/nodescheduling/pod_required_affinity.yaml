@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: busybox-b
+  labels:
+    app: busybox-b
+spec:
+  containers:
+    - name: busybox
+      image: busybox
+  affinity:
+    podAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        # topologyKey是作用域，podB在跟随podA的时候，并不是随便选择，而是在该作用域下去选择
+        - topologyKey: kubernetes.io/hostname
+          labelSelector:
+            matchExpressions:
+              - key: app
+                operator: In
+                values:
+                  - busybox

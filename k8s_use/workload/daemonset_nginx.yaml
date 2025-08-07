@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: nginx-daemonset
+  namespace: test
+  labels:
+    app: nginx-daemonset
+spec:
+  # 找寻模版
+  selector:
+    matchLabels:
+      app: nginx-daemonset-tp
+  # 定义模版
+  template:
+    metadata:
+      labels:
+        app: nginx-daemonset-tp
+  # 定义pod
+    spec:
+      containers:
+        - name: nginx
+          image: nginx
+          imagePullPolicy: IfNotPresent

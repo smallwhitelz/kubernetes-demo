@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: svc-web-lb
+  namespace: test
+spec:
+  # ClusterIP 集群内部去访问 | LoadBalancer | None（不常用）不走集群负载均衡
+  type: LoadBalancer
+  selector:
+    app: web
+  ports:
+    - name: http
+      port: 80
+      targetPort: 80
+#      nodePort: 30080

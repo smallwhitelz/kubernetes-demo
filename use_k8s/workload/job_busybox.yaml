@@ -1,0 +1,19 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: hello
+spec:
+  # 尝试 backoffLimit+1 次，没有成功，则退出Job
+  backoffLimit: 2
+  template:
+    spec:
+      # 仅支持 OnFailure Never
+      restartPolicy: Never
+      containers:
+        - name: busybox
+          image: busybox
+          imagePullPolicy: IfNotPresent
+          command:
+            - /bin/sh
+            - -c
+            - echo "Hello Job"

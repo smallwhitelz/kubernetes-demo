@@ -1,0 +1,71 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: nginx-statefulset-svc
+  # service必须和pod在同一个命名空间
+  namespace: test
+spec:
+  # ClusterIP 集群内部去访问 | LoadBalancer | None（不常用）不走集群负载均衡
+  type: ClusterIP
+  # headless service
+  # 为none 机器就不会分配ip
+  clusterIP: None
+  selector:
+    app: web
+  ports:
+    - name: http
+      # port对应内部访问的端口
+      port: 80
+      # targetPort对应的是selector找到容器的内部端口
+      targetPort: 80
+      # 端口范围 30000~32767，不指定会默认分配
+#      nodePort: 30080
+
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: nginx-statefulset
+  namespace: test
+  labels:
+    app: nginx-statefulset
+spec:
+  # 定义副本数
+  replicas: 2
+  serviceName: nginx-statefulset-svc
+  # 找寻模版
+  selector:
+    matchLabels:
+      app: nginx-statefulset-tp
+  # 定义模版
+  template:
+    metadata:
+      labels:
+        app: nginx-statefulset-tp
+  # 定义pod
+    spec:
+      containers:
+        - name: nginx
+          image: nginx
+          imagePullPolicy: IfNotPresent
+          volumeMounts:
+            - name: www
+              mountPath: /usr/share/nginx/html
+      tolerations:
+        - key: "node.kubernetes.io/unreachable"
+          operator: "Exists"
+          # 当节点离线，pod进行重新调度
+          effect: "NoExecute"
+          # 容忍时间
+          tolerationSeconds: 30
+  volumeClaimTemplates:
+    - metadata:
+        name: www
+      spec:
+        resources:
+          requests:
+            storage: 100Mi
+        accessModes:
+          - ReadWriteOnce
+        storageClassName: nfs-client
+

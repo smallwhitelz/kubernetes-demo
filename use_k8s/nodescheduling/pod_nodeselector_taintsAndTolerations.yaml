@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: busybox
+  labels:
+    app: busybox
+spec:
+  nodeSelector:
+    "app": "test"
+  tolerations:
+    - key: "app"
+      value: "test"
+      operator: "Equal"
+      effect: "NoExecute"
+      # 容忍 pod 100秒，超过后驱逐pod
+      # 只允许和NoExecute一起使用
+      tolerationSeconds: 100
+  containers:
+    - name: busybox
+      image: busybox
+

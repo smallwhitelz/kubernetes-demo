@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: svc-web
+  # service必须和pod在同一个命名空间
+  namespace: test
+spec:
+  # ClusterIP 集群内部去访问 | LoadBalancer | None（不常用）不走集群负载均衡
+  type: NodePort
+  selector:
+    app: web
+  ports:
+    - name: http
+      # port对应内部访问的端口
+      port: 80
+      # targetPort对应的是selector找到容器的内部端口
+      targetPort: 80
+      # 端口范围 30000~32767，不指定会默认分配
+      nodePort: 30080

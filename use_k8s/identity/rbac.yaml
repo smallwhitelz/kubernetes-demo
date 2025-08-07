@@ -1,0 +1,47 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: zl-admin
+  namespace: test
+# 是否自动挂载serviceaccount的token
+automountServiceAccountToken: true
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: zl-role
+  namespace: test
+rules:
+  - apiGroups: # 表示对哪些资源组进行授权
+      - ""
+    resources:
+      - pods
+    verbs:
+      - get
+      - list
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: zl-admin-crb
+  namespace: test
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: zl-role
+subjects:
+  - name: zl-admin
+    namespace: test
+    kind: ServiceAccount
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: test-pod
+  namespace: test
+spec:
+  serviceAccountName: zl-admin
+  containers:
+    - name: test-container
+      image: bitnami/kubectl:latest
+      command: ["sleep", "3600"]

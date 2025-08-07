@@ -1,0 +1,28 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  labels:
+    test: liveness
+  name: liveness
+spec:
+  imagePullSecrets: 
+  - name: regcred
+  containers:
+  - name: liveness
+    image: ericlezhang-test-retain.tencentcloudcr.com/test/liveness
+    #每隔3s向容器探测，是否正常
+    startupProbe:
+     httpGet:
+      path: /started
+      port: 8080
+      httpHeaders:
+       - name: Custom-Header
+         value: Awesome
+     # 连续探测3次，每次间隔3s，如果失败，则重启容器
+     # 失败3次后，则认为容器不正常
+     failureThreshold: 3
+     periodSeconds: 3
+
+
+
+

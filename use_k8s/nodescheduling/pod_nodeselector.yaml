@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Pod
+
+metadata:
+  name: nginx-test
+  labels:
+    app: nginx-test
+
+spec:
+  nodeSelector:
+    # app: node2
+    "kubernetes.io/hostname": "k8s-node1"
+  containers:
+    - name: nginx
+      image: nginx
+
+

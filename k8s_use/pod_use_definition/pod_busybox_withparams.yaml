@@ -1,0 +1,41 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: busybox
+  namespace: test
+  labels: 
+    app: busybox
+spec: 
+  containers:
+  - name: busybox
+    image: busybox
+    #可选值： Always 总是拉取最新的|IfNotPresent 如果主机有了，不去远程仓库拉取|Never 不去远程拉取，如果主机没有，就失败
+    imagePullPolicy: IfNotPresent
+    #环境变量
+    env: 
+    - name: app
+      value: busybox
+    #运行终端：开一个守护进程一直运行
+    tty: true
+    #特权模式 对宿主机有root权限
+    securityContext:
+      privileged: true
+    #工作目录
+    workingDir: /test
+    #命令
+    command: ["/bin/sh"]
+    #参数
+    args: ["-c", "while true; do echo hello; sleep 10;done"]
+    #资源限制
+    #requests 请求的资源，limits 限制的资源
+    #memory 内存，cpu 核数
+    #Mi 100Mi 100M
+    #m 1000m 1核
+    resources:
+      requests:
+        memory: "100Mi"
+        cpu: "1000m"
+      limits:
+        memory: "200Mi"
+        cpu: "1000m"
+

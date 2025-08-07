@@ -1,0 +1,20 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: test-network-policy
+  namespace: default
+spec:
+  podSelector:
+    # 目标Pod，根据Label选择
+    matchLabels:
+      app: web
+  policyTypes: # 策略类型，指定策略用于入站、出站流量。
+  - Ingress
+  ingress:
+  - from: # 可以用来访问的白名单，可以指定IP、Pod、Namespace等
+    - podSelector:
+        matchLabels: # 只有标签为run=client1的Pod可以访问app=web的Pod
+          run: client1
+    ports:
+    - protocol: TCP # 允许协议是tcp ，端口是80
+      port: 80

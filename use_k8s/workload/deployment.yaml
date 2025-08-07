@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-deployment
+  labels:
+    app: nginx-deployment
+spec:
+  # 定义副本数
+  replicas: 2
+  # 找寻模版
+  selector:
+    matchLabels:
+      app: nginx-deployment-tp
+  # 定义模版
+  template:
+    metadata:
+      labels:
+        app: nginx-deployment-tp
+    # 定义pod
+    spec:
+      containers:
+        - name: nginx
+          image: nginx
+          imagePullPolicy: IfNotPresent
+      tolerations:
+        - key: "node.kubernetes.io/unreachable"
+          operator: "Exists"
+          # 当节点离线，pod进行重新调度
+          effect: "NoExecute"
+          # 容忍时间
+          tolerationSeconds: 30
